@@ -8108,11 +8108,11 @@ pub fn sync_persistent_transforms(player: &mut crate::player::DirPlayer) {
 
 /// Sync persistent shader textureList DatumRefs back to shader.texture_layers in the scene.
 /// This ensures the renderer sees textures assigned via Lingo (shader.textureList[n] = tex).
-/// Invert the 2×2 UV-linear (scale/rotation) part of a texture transform and
+/// Invert the UV part (scale, rotation and translation) of a texture transform and
 /// cast to f32. Director's `textureTransform.scale` is the texture's APPARENT
 /// size (0.125 = the texture tiles 8×), the inverse of the coordinate scale the
-/// shader multiplies onto the UVs. Translation (m12,m13) is preserved so a
-/// scrolling `textureTransform.position` still works.
+/// shader multiplies onto the UVs. The translation becomes -A^-1 * t, so
+/// `textureTransform.position` slides the picture forward, as in Director.
 fn invert_tex_uv_scale(m: &[f64; 16]) -> [f32; 16] {
     let (a, b, c, d) = (m[0], m[1], m[4], m[5]); // u' = a*u + c*v, v' = b*u + d*v
     let det = a * d - c * b;
@@ -8126,6 +8126,11 @@ fn invert_tex_uv_scale(m: &[f64; 16]) -> [f32; 16] {
         out[1] = (-b * inv) as f32;
         out[4] = (-c * inv) as f32;
         out[5] = (a * inv) as f32;
+        out[12] = -(d * inv * m[12] - c * inv * m[13]) as f32;
+        out[13] = -(a * inv * m[13] - b * inv * m[12]) as f32;
+    } else {
+        out[12] = -m[12] as f32;
+        out[13] = -m[13] as f32;
     }
     out
 }
