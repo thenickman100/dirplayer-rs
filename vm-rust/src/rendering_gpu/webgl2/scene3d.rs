@@ -1316,9 +1316,9 @@ void main() {
                 let tc_data;
                 let tc = if !mesh.tex_coords.is_empty() && !mesh.tex_coords[0].is_empty() {
                     let tcs = &mesh.tex_coords[0];
-                    // Check if all texcoords are identical (needs UV generation)
-                    let all_same = tcs.len() > 1 && tcs.iter().all(|t| (t[0] - tcs[0][0]).abs() < 0.001 && (t[1] - tcs[0][1]).abs() < 0.001);
-                    if all_same && !mesh.positions.is_empty() {
+                    // All (0,0) means no mapping: generate UVs. Identical non-zero ones are authored (one flat texel).
+                    let all_zero = tcs.len() > 1 && tcs.iter().all(|t| t[0].abs() < 0.001 && t[1].abs() < 0.001);
+                    if all_zero && !mesh.positions.is_empty() {
                         tc_data = generate_uvs_by_mode(&mesh.positions, uv_gen_mode);
                         Some(tc_data.as_slice())
                     } else {
