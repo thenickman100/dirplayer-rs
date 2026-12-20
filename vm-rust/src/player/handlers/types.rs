@@ -2027,10 +2027,7 @@ impl TypeHandlers {
                 return Err(ScriptError::new("sqrt requires a number".to_string()));
             };
             
-            if num < 0.0 {
-                return Err(ScriptError::new("sqrt of negative number".to_string()));
-            }
-            
+            // Director returns NaN for a negative number, not an error.
             let result = num.sqrt();
             Ok(player.alloc_datum(Datum::Float(result)))
         })
