@@ -5084,16 +5084,15 @@ void main() {
 
     /// Check if any ancestor in the parent chain is in the detached set
     fn has_detached_ancestor(&self, scene: &W3dScene, parent_name: Symbol, detached: &std::collections::HashSet<Symbol>) -> bool {
-        if parent_name.is_empty() || parent_name == BuiltInSymbol::World { return false; }
-        if detached.contains(&parent_name) { return true; }
+        if parent_name == BuiltInSymbol::World { return false; }
+        // An empty parent ends outside the world, as in isInWorld().
+        if parent_name.is_empty() || detached.contains(&parent_name) { return true; }
         // Walk up parent chain
         for _ in 0..10 {
             if let Some(node) = scene.nodes.iter().find(|n| n.name == parent_name) {
-                if node.parent_name.is_empty() || node.parent_name == BuiltInSymbol::World { return false; }
-                if detached.contains(&node.parent_name) { return true; }
                 return self.has_detached_ancestor(scene, node.parent_name, detached);
             }
-            return false;
+            return true;
         }
         false
     }
